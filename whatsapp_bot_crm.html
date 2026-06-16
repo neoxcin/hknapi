@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Bot CRM — GREEN-API</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#111;}
+.app{display:grid;grid-template-columns:200px 1fr;min-height:100vh;}
+.sidebar{background:#fff;border-right:1px solid #e5e5e5;padding:14px 0;display:flex;flex-direction:column;position:fixed;width:200px;height:100vh;}
+.logo{display:flex;align-items:center;gap:8px;padding:0 14px 14px;border-bottom:1px solid #e5e5e5;margin-bottom:8px;}
+.logo-icon{width:30px;height:30px;background:#25D366;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;}
+.logo-text{font-size:13px;font-weight:600;color:#111;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;color:#666;cursor:pointer;border-left:2px solid transparent;}
+.nav-item:hover{background:#f8f8f8;color:#111;}
+.nav-item.active{background:#f0fdf4;color:#111;border-left-color:#25D366;font-weight:600;}
+.status-bar{margin-top:auto;padding:12px 14px;border-top:1px solid #e5e5e5;}
+.dot{width:7px;height:7px;border-radius:50%;background:#ccc;display:inline-block;margin-right:6px;}
+.dot.on{background:#25D366;}.dot.off{background:#e24b4a;}
+.main{margin-left:200px;padding:24px;max-width:860px;}
+.section{display:none;}.section.active{display:block;}
+.page-title{font-size:16px;font-weight:600;margin-bottom:16px;}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:16px;margin-bottom:14px;}
+.card-title{font-size:11px;font-weight:600;color:#999;margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.field label{font-size:12px;color:#666;}
+.field input,.field textarea,.field select{font-size:13px;padding:8px 10px;border:1px solid #e5e5e5;border-radius:8px;background:#fff;color:#111;outline:none;width:100%;}
+.field textarea{resize:vertical;min-height:72px;}
+.field input:focus,.field textarea:focus{border-color:#25D366;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #ddd;background:#fff;color:#111;transition:all .15s;}
+.btn:hover{background:#f5f5f5;}
+.btn-green{background:#25D366;color:#fff;border-color:#25D366;}
+.btn-green:hover{background:#1ebe5d;}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-danger{color:#e24b4a;border-color:#fca5a5;}
+.btn-danger:hover{background:#fff5f5;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.stat{background:#f8f8f8;border-radius:8px;padding:12px 14px;}
+.stat-val{font-size:22px;font-weight:600;}.stat-lbl{font-size:11px;color:#888;margin-top:2px;}
+.log-box{background:#f8f8f8;border-radius:8px;padding:10px;font-size:11px;font-family:monospace;color:#666;max-height:160px;overflow-y:auto;line-height:1.7;}
+.log-ok{color:#0a7a3b;}.log-err{color:#a32d2d;}.log-info{color:#1e6abf;}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:999px;}
+.tag-green{background:#dcf5e7;color:#0a7a3b;}
+.tag-amber{background:#fef3c7;color:#b45309;}
+.tag-blue{background:#dbeafe;color:#1e40af;}
+.rule-list{display:flex;flex-direction:column;gap:8px;}
+.rule-item{border:1px solid #e5e5e5;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.rule-resp{font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
+.prog-wrap{background:#f0f0f0;border-radius:999px;height:5px;margin:8px 0;overflow:hidden;}
+.prog-bar{height:100%;background:#25D366;border-radius:999px;transition:width .4s;width:0%;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-size:10px;font-weight:600;color:#999;padding:6px 8px;border-bottom:1px solid #e5e5e5;text-transform:uppercase;letter-spacing:.04em;}
+td{padding:8px 8px;border-bottom:1px solid #e5e5e5;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🤖</div>
+      <div class="logo-text">WA Bot CRM</div>
+    </div>
+    <div class="nav-item active" onclick="go('dashboard',this)">📊 Özet</div>
+    <div class="nav-item" onclick="go('bot',this)">🤖 Bot Kuralları</div>
+    <div class="nav-item" onclick="go('contacts',this)">👥 Kişiler</div>
+    <div class="nav-item" onclick="go('bulk',this)">📤 Toplu Mesaj</div>
+    <div class="nav-item" onclick="go('inbox',this)">📥 Gelen Kutusu</div>
+    <div class="nav-item" onclick="go('settings',this)">⚙️ Ayarlar</div>
+    <div class="status-bar">
+      <span class="dot" id="dot"></span>
+      <span style="font-size:11px;color:#888;" id="status-text">Kontrol ediliyor...</span>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="section active" id="s-dashboard">
+      <div class="page-title">Özet</div>
+      <div class="grid2" style="margin-bottom:14px;">
+        <div class="stat"><div class="stat-val" id="d-contacts">0</div><div class="stat-lbl">Toplam kişi</div></div>
+        <div class="stat"><div class="stat-val" id="d-sent">0</div><div class="stat-lbl">Gönderilen mesaj</div></div>
+        <div class="stat"><div class="stat-val" id="d-rules">0</div><div class="stat-lbl">Bot kuralı</div></div>
+        <div class="stat"><div class="stat-val" id="d-recv">0</div><div class="stat-lbl">Alınan mesaj</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Bağlantı durumu</div>
+        <div id="conn-detail" style="font-size:13px;color:#666;line-height:1.8;">Kontrol ediliyor...</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Aktivite logu</div>
+        <div class="log-box" id="activity-log"><span class="log-info">Sistem başlatıldı...</span></div>
+      </div>
+    </div>
+
+    <div class="section" id="s-bot">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div class="page-title" style="margin:0;">Bot Kuralları</div>
+        <button class="btn btn-green" onclick="showRuleForm()">+ Kural Ekle</button>
+      </div>
+      <div class="card" id="rule-form" style="display:none;">
+        <div class="field"><label>Anahtar kelime (müşteri bunu yazınca bot devreye girer)</label><input type="text" id="r-kw" placeholder="rezervasyon, fiyat, iptal..." /></div>
+        <div class="field"><label>Otomatik yanıt</label><textarea id="r-resp" placeholder="Rezervasyon için tarih ve saat yazınız 📅"></textarea></div>
+        <button class="btn btn-green" onclick="addRule()" style="margin-right:8px;">✓ Kaydet</button>
+        <button class="btn" onclick="document.getElementById('rule-form').style.display='none'">İptal</button>
+      </div>
+      <div class="rule-list" id="rule-list"></div>
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">Bot Kontrolü</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-green" id="btn-start" onclick="startPolling()">▶ Botu Başlat</button>
+          <button class="btn btn-danger" id="btn-stop" onclick="stopPolling()" style="display:none;">⏸ Durdur</button>
+          <span id="poll-status" style="font-size:12px;color:#888;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="s-contacts">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div class="page-title" style="margin:0;">Kişiler</div>
+        <button class="btn btn-green" onclick="showContactForm()">+ Ekle</button>
+      </div>
+      <div class="card" id="contact-form" style="display:none;">
+        <div class="grid2">
+          <div class="field"><label>Ad Soyad</label><input type="text" id="c-name" placeholder="Ahmet Yılmaz" /></div>
+          <div class="field"><label>Numara (905...)</label><input type="text" id="c-phone" placeholder="905551234567" /></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Etiket</label><select id="c-tag"><option>müşteri</option><option>VIP</option><option>potansiyel</option></select></div>
+          <div class="field"><label>Not</label><input type="text" id="c-note" placeholder="opsiyonel..." /></div>
+        </div>
+        <button class="btn btn-green" onclick="addContact()" style="margin-right:8px;">✓ Kaydet</button>
+        <button class="btn" onclick="document.getElementById('contact-form').style.display='none'">İptal</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table><thead><tr><th>Ad Soyad</th><th>Numara</th><th>Etiket</th><th>Not</th><th></th></tr></thead>
+        <tbody id="contacts-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <div class="section" id="s-bulk">
+      <div class="page-title">Toplu Mesaj Gönder</div>
+      <div class="card">
+        <div class="field"><label>Mesaj ({{isim}} değişken kullanabilirsin)</label>
+          <textarea id="bulk-msg" placeholder="Merhaba {{isim}}! Bu haftaki kampanyamızı kaçırma 🎉 %20 indirim sizi bekliyor!"></textarea>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Grup</label>
+            <select id="bulk-group"><option value="all">Tüm kişiler</option><option value="VIP">VIP</option><option value="müşteri">müşteri</option><option value="potansiyel">potansiyel</option></select>
+          </div>
+          <div class="field"><label>Bekleme (saniye)</label><input type="number" id="bulk-delay" value="3" min="1" max="60" /></div>
+        </div>
+        <button class="btn btn-green" onclick="startBulk()">📤 Gönder</button>
+      </div>
+      <div class="card" id="bulk-prog" style="display:none;">
+        <div class="card-title">Gönderim durumu</div>
+        <div class="prog-wrap"><div class="prog-bar" id="b-bar"></div></div>
+        <div style="font-size:12px;color:#888;margin-bottom:8px;" id="b-label">0 / 0</div>
+        <div class="log-box" id="b-log"></div>
+      </div>
+    </div>
+
+    <div class="section" id="s-inbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div class="page-title" style="margin:0;">Gelen Kutusu</div>
+        <button class="btn" onclick="fetchInbox()">↻ Yenile</button>
+      </div>
+      <div id="inbox-list" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="card" style="text-align:center;color:#888;font-size:13px;">Botu başlatın, mesajlar burada görünecek</div>
+      </div>
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">Manuel mesaj gönder</div>
+        <div class="grid2">
+          <div class="field"><label>Numara (905...)</label><input type="text" id="m-phone" placeholder="905551234567" /></div>
+          <div class="field"><label>Mesaj</label><input type="text" id="m-msg" placeholder="Mesajınız..." /></div>
+        </div>
+        <button class="btn btn-green" onclick="sendManual()">📤 Gönder</button>
+      </div>
+    </div>
+
+    <div class="section" id="s-settings">
+      <div class="page-title">Ayarlar</div>
+      <div class="card">
+        <div class="card-title">GREEN-API Bağlantısı</div>
+        <div class="field"><label>Instance ID</label><input type="text" id="s-instance" value="7107651396" /></div>
+        <div class="field"><label>API Token</label><input type="password" id="s-token" value="85ded0f8b7de4d088928bf9c54b1a9002db2018c2132493ebb" /></div>
+        <button class="btn btn-green" onclick="saveSettings()">✓ Kaydet & Bağlan</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Varsayılan bot yanıtı (hiçbir kural eşleşmezse)</div>
+        <div class="field">
+          <textarea id="s-default" placeholder="Merhaba! Size nasıl yardımcı olabilirim? 😊&#10;&#10;• Rezervasyon → rezervasyon yazın&#10;• Fiyat → fiyat yazın&#10;• İptal → iptal yazın"></textarea>
+        </div>
+        <button class="btn btn-green" onclick="saveSettings()">✓ Kaydet</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let cfg={instance:'7107651396',token:'85ded0f8b7de4d088928bf9c54b1a9002db2018c2132493ebb',defaultMsg:''};
+let contacts=[
+  {id:1,name:'Ayşe Kaya',phone:'905551110001',tag:'VIP',note:'Düzenli müşteri'},
+  {id:2,name:'Mehmet Demir',phone:'905551110002',tag:'müşteri',note:''},
+];
+let rules=[
+  {id:1,kw:'rezervasyon',resp:'Rezervasyon için lütfen istediğiniz tarih ve saati yazınız 📅'},
+  {id:2,kw:'fiyat',resp:'Fiyat listemiz için web sitemizi ziyaret edebilirsiniz 💰'},
+  {id:3,kw:'iptal',resp:'İptal işlemi için lütfen randevu tarihinizi belirtin.'},
+];
+let nCId=3,nRId=4,sentCount=0,recvCount=0,pollTimer=null,pollActive=false,inboxMsgs=[];
+
+const BASE=()=>`https://7107.api.green-api.com/waInstance${cfg.instance}`;
+
+function go(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='contacts')renderContacts();
+  if(id==='bot')renderRules();
+}
+
+function log(msg,cls=''){
+  const b=document.getElementById('activity-log');if(!b)return;
+  const d=document.createElement('div');d.style.marginBottom='2px';
+  if(cls)d.className='log-'+cls;
+  const t=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  d.textContent=`[${t}] ${msg}`;b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+
+async function testConnection(){
+  try{
+    const r=await fetch(`${BASE()}/getStateInstance/${cfg.token}`);
+    const d=await r.json();
+    const dot=document.getElementById('dot');
+    const st=document.getElementById('status-text');
+    const cd=document.getElementById('conn-detail');
+    if(d.stateInstance==='authorized'){
+      dot.className='dot on';st.textContent='Bağlı';
+      cd.innerHTML='<span style="color:#0a7a3b;font-weight:600;">✓ WhatsApp bağlı ve hazır!</span><br><small style="color:#888;">Instance: '+cfg.instance+'</small>';
+      log('Bağlantı başarılı!','ok');
+    }else{
+      dot.className='dot off';st.textContent='Bağlı değil';
+      cd.innerHTML='<span style="color:#a32d2d;">✗ WhatsApp bağlı değil. QR kodu tekrar tarayın.</span><br><small>Durum: '+d.stateInstance+'</small>';
+      log('Bağlantı hatası: '+d.stateInstance,'err');
+    }
+  }catch(e){log('API hatası: '+e.message,'err');}
+}
+
+function updateStats(){
+  document.getElementById('d-contacts').textContent=contacts.length;
+  document.getElementById('d-sent').textContent=sentCount;
+  document.getElementById('d-rules').textContent=rules.length;
+  document.getElementById('d-recv').textContent=recvCount;
+}
+
+function renderRules(){
+  document.getElementById('rule-list').innerHTML=rules.map(r=>`
+    <div class="rule-item">
+      <div style="flex:1;min-width:0;">
+        <span class="tag tag-blue" style="margin-bottom:4px;display:inline-block;">${r.kw}</span>
+        <div class="rule-resp">${r.resp}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeRule(${r.id})">🗑</button>
+    </div>`).join('');
+  updateStats();
+}
+function showRuleForm(){document.getElementById('rule-form').style.display='block';}
+function addRule(){
+  const kw=document.getElementById('r-kw').value.trim().toLowerCase();
+  const resp=document.getElementById('r-resp').value.trim();
+  if(!kw||!resp){alert('Anahtar kelime ve yanıt gerekli');return;}
+  rules.push({id:nRId++,kw,resp});renderRules();
+  document.getElementById('rule-form').style.display='none';
+  document.getElementById('r-kw').value='';document.getElementById('r-resp').value='';
+}
+function removeRule(id){rules=rules.filter(r=>r.id!==id);renderRules();}
+
+function showContactForm(){document.getElementById('contact-form').style.display='block';}
+function renderContacts(){
+  const tagCls={VIP:'tag-green',müşteri:'tag-blue',potansiyel:'tag-amber'};
+  document.getElementById('contacts-tbody').innerHTML=contacts.map(c=>`
+    <tr>
+      <td>${c.name}</td>
+      <td style="font-family:monospace;font-size:11px;">${c.phone}</td>
+      <td><span class="tag ${tagCls[c.tag]||'tag-blue'}">${c.tag}</span></td>
+      <td style="color:#888;font-size:11px;">${c.note||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeContact(${c.id})">🗑</button></td>
+    </tr>`).join('');
+  updateStats();
+}
+function addContact(){
+  const name=document.getElementById('c-name').value.trim();
+  const phone=document.getElementById('c-phone').value.trim().replace(/\D/g,'');
+  const tag=document.getElementById('c-tag').value;
+  const note=document.getElementById('c-note').value.trim();
+  if(!name||!phone){alert('Ad ve numara gerekli');return;}
+  contacts.push({id:nCId++,name,phone,tag,note});renderContacts();
+  document.getElementById('contact-form').style.display='none';
+  document.getElementById('c-name').value='';document.getElementById('c-phone').value='';document.getElementById('c-note').value='';
+}
+function removeContact(id){contacts=contacts.filter(c=>c.id!==id);renderContacts();}
+
+async function sendMsg(phone,msg){
+  const r=await fetch(`${BASE()}/sendMessage/${cfg.token}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chatId:phone+'@c.us',message:msg})
+  });
+  return r.json();
+}
+
+async function startBulk(){
+  const msg=document.getElementById('bulk-msg').value.trim();
+  if(!msg){alert('Mesaj yazın');return;}
+  const grp=document.getElementById('bulk-group').value;
+  const delay=parseInt(document.getElementById('bulk-delay').value)||3;
+  const list=grp==='all'?contacts:contacts.filter(c=>c.tag===grp);
+  if(!list.length){alert('Bu grupta kişi yok');return;}
+  document.getElementById('bulk-prog').style.display='block';
+  const bar=document.getElementById('b-bar'),lbl=document.getElementById('b-label'),blog=document.getElementById('b-log');
+  blog.innerHTML='';let i=0;
+  async function next(){
+    if(i>=list.length){lbl.textContent=list.length+' / '+list.length+' — tamamlandı ✓';return;}
+    const c=list[i];const m=msg.replace(/{{isim}}/g,c.name.split(' ')[0]);
+    try{
+      const d=await sendMsg(c.phone,m);const ok=!!d.idMessage;
+      const ln=document.createElement('div');ln.style.marginBottom='2px';ln.className=ok?'log-ok':'log-err';
+      ln.textContent=(ok?'✓ ':'✗ ')+c.name+' ('+c.phone+')'+(ok?' gönderildi':' hata');
+      blog.appendChild(ln);blog.scrollTop=blog.scrollHeight;
+      if(ok){sentCount++;updateStats();}
+      log((ok?'Gönderildi':'Hata')+': '+c.name,ok?'ok':'err');
+    }catch(e){const ln=document.createElement('div');ln.className='log-err';ln.style.marginBottom='2px';ln.textContent='✗ '+c.name+' — '+e.message;blog.appendChild(ln);}
+    i++;bar.style.width=Math.round(i/list.length*100)+'%';lbl.textContent=i+' / '+list.length;
+    setTimeout(next,delay*1000);
+  }
+  next();
+}
+
+async function fetchInbox(){
+  try{
+    const r=await fetch(`${BASE()}/receiveNotification/${cfg.token}`);
+    const d=await r.json();
+    if(d&&d.body&&d.body.messageData){
+      const md=d.body.messageData;
+      const from=d.body.senderData?.senderName||d.body.senderData?.sender||'Bilinmeyen';
+      const text=md.textMessageData?.textMessage||md.extendedTextMessageData?.text||'[medya]';
+      const phone=d.body.senderData?.sender;
+      inboxMsgs.push({from,text,phone,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});
+      recvCount++;updateStats();renderInbox();log('Mesaj alındı: '+from+' → '+text.substring(0,30),'info');
+      await fetch(`${BASE()}/deleteNotification/${cfg.token}/${d.receiptId}`,{method:'DELETE'});
+      await autoReply(phone,text);
+    }
+  }catch(e){}
+}
+
+async function autoReply(phone,text){
+  if(!phone||!text)return;
+  const lower=text.toLowerCase();
+  const rule=rules.find(r=>lower.includes(r.kw));
+  const reply=rule?rule.resp:cfg.defaultMsg;
+  if(reply){
+    await sendMsg(phone.replace('@c.us',''),reply);
+    sentCount++;updateStats();log('Otomatik yanıt gönderildi → '+phone,'ok');
+  }
+}
+
+function renderInbox(){
+  const list=document.getElementById('inbox-list');
+  if(!inboxMsgs.length){list.innerHTML='<div class="card" style="text-align:center;color:#888;font-size:13px;">Henüz mesaj yok</div>';return;}
+  list.innerHTML=inboxMsgs.slice(-20).reverse().map(m=>`
+    <div class="card" style="padding:10px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:13px;font-weight:600;">${m.from}</span>
+        <span style="font-size:11px;color:#888;">${m.time}</span>
+      </div>
+      <div style="font-size:13px;color:#444;">${m.text}</div>
+    </div>`).join('');
+}
+
+async function sendManual(){
+  const phone=document.getElementById('m-phone').value.trim().replace(/\D/g,'');
+  const msg=document.getElementById('m-msg').value.trim();
+  if(!phone||!msg){alert('Numara ve mesaj gerekli');return;}
+  try{
+    const d=await sendMsg(phone,msg);
+    if(d.idMessage){log('Gönderildi → '+phone,'ok');sentCount++;updateStats();}
+    else log('Gönderim hatası','err');
+  }catch(e){log('Hata: '+e.message,'err');}
+}
+
+function startPolling(){
+  if(pollActive)return;pollActive=true;
+  document.getElementById('btn-start').style.display='none';
+  document.getElementById('btn-stop').style.display='inline-flex';
+  document.getElementById('poll-status').textContent='Dinliyor...';
+  log('Bot başlatıldı','ok');
+  pollTimer=setInterval(fetchInbox,3000);
+}
+function stopPolling(){
+  clearInterval(pollTimer);pollActive=false;
+  document.getElementById('btn-start').style.display='inline-flex';
+  document.getElementById('btn-stop').style.display='none';
+  document.getElementById('poll-status').textContent='Durduruldu';
+  log('Bot durduruldu','info');
+}
+
+function saveSettings(){
+  cfg.instance=document.getElementById('s-instance').value.trim();
+  cfg.token=document.getElementById('s-token').value.trim();
+  cfg.defaultMsg=document.getElementById('s-default').value.trim();
+  log('Ayarlar kaydedildi','ok');testConnection();
+}
+
+renderRules();renderContacts();updateStats();
+setTimeout(testConnection,600);
+</script>
+</body>
+</html>
